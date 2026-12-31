@@ -38,7 +38,7 @@
 
 ### 1. 同步工作区
 
-L1-L3 检查使用 `sheng.xml`，macOS 内核构建使用 `sheng-kernel.xml`：
+L1-L3 检查使用 `sheng.xml`，macOS 内核与打包构建使用 `sheng-kernel.xml`：
 
 ```sh
 repo init -u https://github.com/YouNiXNU/manifest -b main -m default.xml
@@ -68,6 +68,16 @@ m -j8 kernel
 ```
 
 产物：`out/uni_sheng-macos27/global__reference/kernel/obj/kernel.macho`。
+
+### 4. 打包启动镜像（macOS）
+
+```sh
+m -j8 package
+```
+
+默认参数：`--ram 8gb`、`--data-gib 90`、`--gpu-backend native`、`--skip-setup`、`--auto-login`。可通过 `--ram all` 生成 `8gb`/`12gb`/`16gb` 启动镜像，或通过 `--user-stdin` 经标准输入注入本地账户信息。
+
+产物：`out/uni_sheng-macos27/global__reference/package/`（`boot-8gb.img`、`payload.img`、`data.dbr`、`kernel.macho`、`package.manifest.json`）。
 
 ## 许可证
 

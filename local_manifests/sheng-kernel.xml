@@ -3,14 +3,22 @@
 <!-- Copyright (C) 2026 The YouNiXNU Project -->
 <manifest>
   <!-- Standalone local manifest for Xiaomi Pad 6S Pro (sheng) macos27
-       kernel + prelink builds (replaces sheng.xml).
+       kernel, prelink, and packaging builds (replaces sheng.xml).
        Additive only: NEVER overrides or removes projects declared in default.xml.
        All submodules and refer/ feeds are mounted at clean non-nested paths under external/
-       so external/unixnu and external/unixnu-sheng remain spotless (`git status` clean). -->
+       so external/unixnu, external/unixnu-sheng, external/edk2, and external/uefi-sheng
+       remain spotless (`git status` clean). -->
 
   <remote name="unixnu" fetch="https://github.com/UniXNU" />
   <remote name="apple-oss" fetch="https://github.com/apple-oss-distributions" />
   <remote name="onlya" fetch="https://github.com/ONLYA" />
+  <remote name="microsoft" fetch="https://github.com/microsoft" />
+  <remote name="google" fetch="https://github.com/google" />
+  <remote name="devicetree-org" fetch="https://github.com/devicetree-org" />
+  <remote name="mipi-alliance" fetch="https://github.com/MIPI-Alliance" />
+  <remote name="dmtf" fetch="https://github.com/DMTF" />
+  <remote name="project-silicium" fetch="https://github.com/Project-Silicium" />
+  <remote name="openssl" fetch="https://github.com/openssl" />
 
   <!-- Device tree (resolved from manifest sibling remote="younixnu") -->
   <project
@@ -27,7 +35,7 @@
       revision="e595ea04228e89752c1081a75bdcdbc513c473d9"
       upstream="main" />
 
-  <!-- Legacy sheng companion repo (supplies package/, scripts/, policies/, firmware/novatek/) -->
+  <!-- Companion sheng repo (supplies package/, scripts/, policies/, firmware/) -->
   <project
       name="UniXNU-sheng"
       path="external/unixnu-sheng"
@@ -35,7 +43,7 @@
       revision="d08f67e108e3a123ad42b42c308fbc417da20951"
       upstream="main" />
 
-  <!-- Required UniXNU (ae0b6c4f) driver submodules (10) -->
+  <!-- Required UniXNU (061e9f2b) driver submodules (12) -->
   <project
       name="Adreno740"
       path="external/drivers/Adreno740"
@@ -62,10 +70,20 @@
       remote="unixnu"
       revision="8491e9868afb0571385a875a9c1a4cb3f0dadd18" />
   <project
+      name="DarwinBoot"
+      path="external/drivers/DarwinBoot"
+      remote="unixnu"
+      revision="e27fa7b0708023282b7bc9850e2b913efe96b51c" />
+  <project
       name="GopFramebuffer"
       path="external/drivers/GopFramebuffer"
       remote="unixnu"
       revision="9c23b508716d5aef18e2cbc319fcb7c8c1e00444" />
+  <project
+      name="NativeMetal"
+      path="external/drivers/NativeMetal"
+      remote="unixnu"
+      revision="2ff51c48d99817a3ae586108388e8a3af4cd219b" />
   <project
       name="QcomGeniSpi"
       path="external/drivers/QcomGeniSpi"
@@ -87,7 +105,7 @@
       remote="unixnu"
       revision="4e1013eb8c45077b57f8d38d61b389fe899ea1c3" />
 
-  <!-- Required UniXNU (ae0b6c4f) kit submodules (5) -->
+  <!-- Required UniXNU (061e9f2b) kit submodules (5) -->
   <project
       name="AdrenoFirmware"
       path="external/kits/AdrenoFirmware"
@@ -114,12 +132,17 @@
       remote="unixnu"
       revision="0ac4483f0ae82dda136c6fb831e43ddeb7924c30" />
 
-  <!-- Required UniXNU-sheng (d08f67e1) driver submodules (8) -->
+  <!-- Required UniXNU-sheng (d08f67e1) driver submodules (10) -->
   <project
       name="Ath12kWifi"
       path="external/drivers/Ath12kWifi"
       remote="unixnu"
       revision="247804bdb864f8ac7c7f3f105ed00954ebaae171" />
+  <project
+      name="NativeTouchID"
+      path="external/drivers/NativeTouchID"
+      remote="unixnu"
+      revision="efd6177d0dc3057c9be8e8e601cdad8f61c10648" />
   <project
       name="QcaBluetooth"
       path="external/drivers/QcaBluetooth"
@@ -151,10 +174,78 @@
       remote="unixnu"
       revision="3a7a0be1334fbebaea5081400e2d5481de4a26b4" />
   <project
+      name="ShengPreflight"
+      path="external/drivers/ShengPreflight"
+      remote="unixnu"
+      revision="9cfc8d2c8d77f2008ba228fa6eff83d2c7ab7fd2" />
+  <project
       name="ShengUfs"
       path="external/drivers/ShengUfs"
       remote="unixnu"
       revision="d9cdb02ce0f9a601224612cbbc791dc71c101801" />
+
+  <!-- EDK II (Mu_Basecore) and required submodules (flat non-nested paths) -->
+  <project
+      name="mu_basecore"
+      path="external/edk2"
+      remote="microsoft"
+      revision="cfb93724a06ff86ff5ba971413368a7809ee42a5"
+      upstream="refs/tags/v2026080000.0.1"
+      clone-depth="1" />
+  <project
+      name="brotli"
+      path="external/edk2-deps/brotli"
+      remote="google"
+      revision="e230f474b87134e8c6c85b630084c612057f253e" />
+  <project
+      name="pylibfdt"
+      path="external/edk2-deps/libfdt"
+      remote="devicetree-org"
+      revision="cfff805481bdea27f900c32698171286542b8d3c" />
+  <project
+      name="public-mipi-sys-t"
+      path="external/edk2-deps/mipisyst"
+      remote="mipi-alliance"
+      revision="370b5944c046bab043dd8b133727b2135af7747a" />
+  <project
+      name="libspdm"
+      path="external/edk2-deps/libspdm"
+      remote="dmtf"
+      revision="f55cf6d48ec69b4ac60a63903e9c6a2cb0fd155d" />
+
+  <!-- Device UEFI firmware (uefi-sheng) and required submodules (flat non-nested paths) -->
+  <project
+      name="uefi-sheng"
+      path="external/uefi-sheng"
+      remote="unixnu"
+      revision="f8cd5789f33614fabee0901fbb512b050efbaa58"
+      upstream="sheng" />
+  <project
+      name="mu_plus"
+      path="external/uefi-deps/mu_plus"
+      remote="microsoft"
+      revision="b8d46c71610318e36a661819e1e3c0b8bdda413a"
+      upstream="refs/tags/v2026080000.0.0"
+      clone-depth="1" />
+  <project
+      name="mu_oem_sample"
+      path="external/uefi-deps/mu_oem_sample"
+      remote="microsoft"
+      revision="b70b4b7bb02c43bf9db2172dfb3ed0457e2361d6"
+      upstream="refs/tags/v2026080000.0.0"
+      clone-depth="1" />
+  <project
+      name="Silicium-ACPI"
+      path="external/uefi-deps/Silicium-ACPI"
+      remote="project-silicium"
+      revision="2d465ad77c25de908f0ec7bdfcb57f865b61233c" />
+  <project
+      name="openssl"
+      path="external/uefi-deps/openssl"
+      remote="openssl"
+      revision="67b5686b4419b4cb8caa502711c41815f5279751"
+      upstream="refs/tags/openssl-3.5.5"
+      clone-depth="1" />
 
   <!-- Required Apple OSS & crypto refer/ feeds (8) -->
   <project

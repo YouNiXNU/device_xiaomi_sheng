@@ -242,6 +242,136 @@ XNU_OWNER_APP_VOLUME_UUID = "F2AEA010-C8EB-4AF8-92A9-4B90781CD668"
 UNIXNU_ALLOW_MISSING_FIRMWARE = "1"
 UNIXNU_GENERATED_DIR = "{tree}/build/generated"
 
+[product.releases.macos27.package]
+tool_entry = "build/bin/uni-legacy-package"
+legacy_root = "external/unixnu"
+device_dir_rel = "external/unixnu-sheng"
+os_arg = "macos-27"
+os_profile_rel = "profiles/os/macos-27.3-26C5035r/profile.toml"
+gpu_backend = "native"
+default_ram = "8gb"
+allowed_ram_targets = ["8gb", "12gb", "16gb"]
+ram_define_key = "SHENG_RAM_GB"
+ram_define_format = "{ram_gb}"
+data_gib_env = "UNIXNU_DATA_GIB"
+default_data_gib = 90
+volume_uuid_var = "XNU_OWNER_DATA_VOLUME_UUID"
+data_seed_tool = "scripts/make-macos-data-seed.py"
+skip_setup = true
+auto_login = true
+skip_extract = false
+allow_missing_firmware = false
+extract_files_script = "device:scripts/extract-files.py"
+pre_extract_scripts = ["device:drivers/Ath12kWifi/tools/fetch-sources.py"]
+uefi_repo = "external/uefi-sheng"
+edk2_repo = "external/edk2"
+nativemetal_repo = "external/drivers/NativeMetal"
+cow_dirs = [
+    "external/drivers/Ath12kWifi",
+    "external/drivers/QcaBluetooth",
+    "external/drivers/QcomIris",
+    "external/drivers/NativeMetal",
+]
+volume = "SHENGESP"
+size_mib = 256
+max_image_bytes = 202375168
+ramdisk_max_bytes = 199229440
+ramdisk_compression = "uefi-chunks"
+embed_ramdisk_in_kernel = true
+header_version = 4
+uefi_dsc = "Platforms/Xiaomi/shengPkg/sheng.dsc"
+uefi_config = "sheng"
+uefi_fd_template = "Build/shengPkg/{target}_CLANGPDB/FV/SILICIUM_UEFI.fd"
+uefi_target = "DEBUG"
+firmware_preflight = [
+    "scripts/fetch-sheng-dts.py",
+    "scripts/download-sheng-firmware.py",
+    "scripts/extract-sheng-firmware.py --delete-archive",
+    "scripts/import-sheng-uefi.py",
+    "scripts/check-sheng.py",
+]
+firmware_patches = ["Resources/MuPatches/Gic-Spurious.patch"]
+firmware_packages = [
+    "{uefi}",
+    "{uefi}/Platforms/Xiaomi",
+    "{tree}/package",
+    "{tree}/drivers/DarwinBoot",
+    "{edk2}",
+    "{uefi}/Common/Mu",
+    "{uefi}/Common/Mu_OEM_Sample",
+    "{uefi}/Silicon/Qualcomm",
+    "{uefi}/Silicon/Silicium",
+    "{uefi}/Silicium-ACPI",
+    "{uefi}/Silicium-ACPI/Platforms/Xiaomi",
+    "{uefi}/Silicium-ACPI/Silicon/Qualcomm",
+]
+
+[product.releases.macos27.package.uefi_submodules]
+"Common/Mu" = "external/uefi-deps/mu_plus"
+"Common/Mu_OEM_Sample" = "external/uefi-deps/mu_oem_sample"
+"Silicium-ACPI" = "external/uefi-deps/Silicium-ACPI"
+"Silicon/Silicium/OpensslPkg/Library/OpensslLib/openssl" = "external/uefi-deps/openssl"
+
+[product.releases.macos27.package.edk2_submodules]
+"BaseTools/Source/C/BrotliCompress/brotli" = "external/edk2-deps/brotli"
+"MdeModulePkg/Library/BrotliCustomDecompressLib/brotli" = "external/edk2-deps/brotli"
+"MdePkg/Library/BaseFdtLib/libfdt" = "external/edk2-deps/libfdt"
+"MdePkg/Library/MipiSysTLib/mipisyst" = "external/edk2-deps/mipisyst"
+"SecurityPkg/DeviceSecurity/SpdmLib/libspdm" = "external/edk2-deps/libspdm"
+
+[product.releases.macos27.package.device_symlink_dir_contents]
+drivers = ["external/drivers"]
+
+[product.releases.macos27.package.symlink_maps]
+"components.toml" = "external/unixnu/components.toml"
+"package" = "external/unixnu/package"
+"patches" = "external/unixnu/patches"
+"profiles" = "external/unixnu/profiles"
+"kits/sheng" = "external/unixnu-sheng/package"
+"kits/Sm8550Platform" = "hardware/qcom/sm8550/kits/Sm8550Platform"
+
+[product.releases.macos27.package.uefi_defines]
+ENABLE_SECUREBOOT = "1"
+DEVICE_MODEL = "sheng"
+MEMORY_PROTECTION = "TRUE"
+SHIP_MODE = "FALSE"
+BUILDID_STRING = "sheng-research"
+SHENG_BOOT_GUARD = "1"
+
+[product.releases.macos27.package.runtime]
+tool = "scripts/build-boot-runtime.py"
+target = "macos27"
+build = "26C5035r"
+gpu_addon = true
+gpu_backend = "native"
+fingerprint = true
+data_seed_tool = "scripts/make-macos-data-seed.py"
+skip_setup = true
+data_gib = 90
+trust_components = [
+    "StaticTrustCache",
+    "Cryptex1,SystemTrustCache",
+    "Cryptex1,AppTrustCache",
+]
+boot_shims = true
+audio_tool = "scripts/build-sheng-audio-hal.py"
+audio_target = "arm64e-apple-macos27.0"
+wifi_tool = "scripts/build-wifi-userspace.py"
+wifi_target = "macos27"
+wifi_bin_prefix = "bin"
+bluetooth_tool = "scripts/build-bluetooth-userspace.py"
+bluetooth_target = "macos27"
+firmware_tools = [
+    "scripts/stage-video-firmware.py",
+    "scripts/stage-devauth-firmware.py",
+]
+
+[product.releases.macos27.package.install]
+title = "Initialize macOS Data and boot"
+confirm = "Erase macOS Data and initialize it from this installation seed?"
+confirm_titles = ["Initialize Data and boot"]
+confirm_args = ["data-reset=1 aks-data-identity=2"]
+
 [product.releases.macos27.vars]
 LEGACY_OS_PROFILE = "macos-27.3-26C5035r"
 LEGACY_ACTIVE_PATCH_COUNT = 206

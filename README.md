@@ -38,7 +38,7 @@ Target: **macOS 27.3 (`26C5035r`)** (`uni_sheng-macos27-reference`, 16K pages).
 
 ### 1. Sync workspace
 
-Use `sheng.xml` for L1-L3 checks, or `sheng-kernel.xml` for macOS kernel builds:
+Use `sheng.xml` for L1-L3 checks, or `sheng-kernel.xml` for macOS kernel and package builds:
 
 ```sh
 repo init -u https://github.com/YouNiXNU/manifest -b main -m default.xml
@@ -68,6 +68,16 @@ m -j8 kernel
 ```
 
 Output: `out/uni_sheng-macos27/global__reference/kernel/obj/kernel.macho`.
+
+### 4. Build boot package (macOS)
+
+```sh
+m -j8 package
+```
+
+Defaults: `--ram 8gb`, `--data-gib 90`, `--gpu-backend native`, `--skip-setup`, `--auto-login`. Use `--ram all` to emit `8gb`/`12gb`/`16gb` boot images or `--user-stdin` to seed a local account over `stdin`.
+
+Output: `out/uni_sheng-macos27/global__reference/package/` (`boot-8gb.img`, `payload.img`, `data.dbr`, `kernel.macho`, `package.manifest.json`).
 
 ## License
 
