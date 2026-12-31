@@ -1,0 +1,133 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+# Copyright (C) 2026 The YouNiXNU Project
+# Declarative ADT/payload configuration for Xiaomi Pad 6S Pro (sheng) on macos27.
+# Matches legacy schema_version=2 merged devicetree.generate() inputs for L3 equivalence.
+
+schema_version = 1
+
+[payload]
+dram_size = "0x80000000"
+text_fixups = [
+    "dyld_shared_cache_arm64e.03,5de1134,08060037,1f2003d5",
+    "dyld_shared_cache_arm64e.03,5dfde50,c332082a,e303162a",
+    "appstoreagent,6d3388,412a009021801f91,c12a009021803391",
+    "dyld_shared_cache_arm64e.11,7389ac4,cbce2794,7bd32294",
+]
+
+[payload.adt]
+root_match_volume_uuid = "84581E99-85BE-4957-AC53-2947E887B3E4"
+chip_id = "6050"
+owned_memory_size = "0x180000000"
+packed_data_ramdisk = true
+persistent_data = true
+unique_chip_id = "required"
+owned_memory_excluded_ranges = 64
+loader_inputs = true
+owned_memory_outside_ranges = 64
+owned_memory_outside_reserved = [
+    "0xd0000000:0x70000",
+]
+
+[adt.root.string]
+model = "Mac17,11"
+target-type = "K114c"
+target-sub-type = "K114cAP"
+compatible = "K114cAP"
+manufacturer = "Apple Inc."
+secure-root-prefix = "md"
+
+[adt.chosen.string]
+osenvironment = "main"
+crypto-hash-method = "sha2-384"
+cryptex1-certificate-format = "x509"
+boot-uuid = "84581E99-85BE-4957-AC53-2947E887B3E4"
+apfs-preboot-uuid = "84581E99-85BE-4957-AC53-2947E887B3E4"
+
+[adt.chosen.u32]
+board-id = 4
+security-domain = 1
+certificate-production-status = 0
+effective-production-status-ap = 0
+certificate-security-mode = 1
+effective-security-mode-sep = 1
+amfi-only-platform-code = 1
+kernel-ctrr-to-be-enabled = 0
+
+[adt.chosen.asmb.u64]
+lp-sip0 = 0
+
+[adt.chosen.asmb.u32]
+lp-sip1 = 1
+
+[adt.defaults.u32]
+insecure_hpr = 1
+fp-identity-scrambler-version = 2
+sleep-disabled = 1
+vmm-present = 1
+"kern.maxvnodes" = 32768
+
+[adt.product.string]
+product-name = "MacBook Pro (14-inch PROLED XDR Display)"
+product-description = "MacBook Pro (14-inch PROLED XDR Display)"
+fdr-product-type = "Mac17,11"
+sub-product-type = "Mac17,11"
+unique-model = "K114cAP"
+partition-style = "macOS"
+compatible-device-fallback = "Mac17,7"
+compatible-app-variant = "MacFamily20,1"
+app-macho-architecture = "arm64"
+artwork-device-idiom = "mac"
+artwork-display-gamut = "sRGB"
+ideal-screen-colorspace = "P3A"
+artwork-dynamic-displaymode = "0"
+framebuffer-identifier = "0"
+chrome-identifier = "0"
+graphics-featureset-class = "APPLE10"
+graphics-featureset-fallbacks = "APPLE9:APPLE8:APPLE7:APPLE6:APPLE5:APPLE4:APPLE3:APPLE3v1:APPLE2:APPLE1:GLES2,0"
+mobiledevice-min-ver = "1857"
+model = "J120AP"
+product-soc-name = "Snapdragon 8 Gen 2"
+
+[adt.product.u32]
+udid-version = 2
+artwork-scale-factor = 2
+artwork-device-subtype = 1986
+allow-32bit-apps = 1
+oled-display = 1
+has-round-cornered-mac-display = 1
+partially-occluded-display = 1
+supports-burnin-mitigation = 1
+display-mirroring = 1
+sandman-support = 1
+lockdown-certtype = 1
+has-virtualization = 1
+upgradeable-memory = 0
+single-stage-boot = 1
+dual-iboot-support = 1
+atomic-firmware-update-support = 1
+ptp-large-files = 1
+thin-bezel = 1
+
+[adt.buttons.string]
+compatible = "buttons"
+device_type = "buttons"
+
+[adt.buttons.strings]
+button-names = [
+    "hold",
+    "voldown",
+    "volup",
+]
+
+[adt.buttons.u32]
+home-button-type = 2
+
+[generation]
+data = true
+trust = true
+addon = true
+root_policies = true
+default_test_unique_chip_id = "1122334455667788"
+normalizations = [
+    "/device-tree/chosen/random-seed",
+]

@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+# Copyright (C) 2026 The YouNiXNU Project
+
+schema_version = 1
+
+[device]
+codename = "sheng"
+vendor = "xiaomi"
+soc = "SM8550"
+arch = "arm64e"
+page_size = 16384
+platform_path = "hardware/qcom/sm8550"
+display_name = "Xiaomi Pad 6S Pro"
+
+[hardware]
+dts_entry = "dts/sheng.dts"
+dts_include_dirs = ["dts", "hardware/qcom/sm8550/dts"]
+
+[components]
+platform = ["ArmDTPlatform", "ArmCpu"]
+
+[provenance]
+license_status = "BSD-2-Clause-Patent (top-level LICENSE; imported third-party files such as dts/sheng.dts BSD-3-Clause and XNU patches preserve original licenses)"
+upstream_origin = "https://github.com/UniXNU/UniXNU-sheng.git@d08f67e108e3a123ad42b42c308fbc417da20951"
+notes = "Legacy sm8550-common pin: e595ea04228e89752c1081a75bdcdbc513c473d9 (HEAD). Active schema_version=2 ADT pipeline via external/unixnu/scripts devicetree.py; legacy make-sheng-adt.py is inactive."

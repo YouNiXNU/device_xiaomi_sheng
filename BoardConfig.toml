@@ -1,0 +1,137 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+# Copyright (C) 2026 The YouNiXNU Project
+
+schema_version = 1
+
+[board]
+boot_chain = "edk2-uefi"
+image_format = "android-bootimg-v4"
+defconfig = "sheng_macos_defconfig"
+config_fragments = []
+boot_args = [
+    "debug=0x14e",
+    "kt_fixed_zones=120",
+    "-no_slto_panic",
+    "use_contiguous_hint=0",
+    "native-source-storage=1",
+    "native-ufs-root=1",
+    "offline-mobile-graphics-load=1",
+    "offline-mobile-graphics-client=1",
+    "offline-legacy-register=1",
+    "offline-legacy-gop=1",
+    "offline-legacy-unit-scale=2",
+    "offline-legacy-pm=1",
+    "offline-legacy-validate=1",
+    "offline-legacy-transfer=1",
+    "offline-legacy-phase=4",
+    "offline-key-events=1",
+    "aks=1",
+    "aks-sls=3",
+    "aks-data-identity=1",
+    "aks-keybag=1",
+    "offline-hid-input=1",
+    "offline-hid-home=1",
+    "touch=4",
+    "touch-hid=1",
+    "touch-split=1",
+    "buttons=1",
+    "keyboard=1",
+    "log=1",
+    "smp=1",
+    "armcpu-spi-ipi=1",
+    "armcpu-self-ipi=1",
+    "data-persist=2",
+    "backlight=1",
+    "cpufreq=4",
+    "dpu-scanout=2",
+    "dpu-ubwc=2",
+    "dpu-vblank=1",
+    "dp=3",
+    "no-lc=1",
+    "vsync=120",
+    "vsync-fixed=1",
+    "usb=1",
+    "adsp=2",
+    "audio=4",
+    "wifi=5",
+    "apfs-boot-shim=1",
+    "ethernet=1",
+    "bluetooth=1",
+    "awdl=1",
+    "als=2",
+    "fb-half=2",
+    "gpu-power=9",
+    "gpu-metal=1",
+    "fb-gpu=1",
+    "fb-bgra=1",
+    "gpu-dcvs=1",
+    "gpu-addon=1",
+    "timebase-hz=24000000",
+    "ca-triple-buffer=1",
+    "uefi-watchdog=1",
+    "vm_compression_limit=163840",
+    "ci-mps=0",
+    "fingerprint=1",
+]
+
+[board.partition_layout]
+payload_volume = "SHENGESP"
+payload_size_mib = 256
+max_boot_image_bytes = 202375168
+ramdisk_max_bytes = 199229440
+bootimg_header_version = 4
+
+[kernel]
+source_path = "kernel/common"
+configuration = "DEVELOPMENT"
+target_arch = "arm64e"
+build_entry = "build/bin/uni-legacy-kernel"
+make_args = [
+    "ARCH_CONFIGS=ARM64",
+    "MACHINE_CONFIGS=BCM2837",
+    "KERNEL_CONFIGS=DEVELOPMENT",
+    "SDKROOT=iphoneos",
+    "ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG=arm64e",
+    "RC_DARWIN_KERNEL_VERSION=25.5.0",
+    "RC_PROJECT_SOURCE_VERSION=12377.121.6",
+    "BUILD_LTO=0",
+    "BOUND_CHECKS=0",
+    "UBSAN_MINIMAL_RUNTIME=DEBUG",
+    "BUILD_WERROR=0",
+    "ZERO_AR_DATE=1",
+]
+extra_cflags = [
+    "-Wno-reserved-identifier",
+    "-Wno-pre-c11-compat",
+    "-Wno-missing-designated-field-initializers",
+    "-Wno-suggest-override",
+    "-Wno-unnecessary-virtual-specifier",
+    "-Wno-suggest-destructor-override",
+    "-Wno-ms-bitfield-padding",
+    "-DXNU_ARM64_16K_PAGES=1",
+    "-DXNU_NATIVE_PAN=1",
+    "-DXNU_SOURCE_CORECRYPTO14=1",
+    "-DXNU_BOOT_PROGRESS=0",
+]
+arm64_link_addr = "0xfffffff007004000"
+arm64_plkseg_addr = "0xfffffff004004000"
+large_memory_define = "-UARM_LARGE_MEMORY"
+
+[dtb]
+dts = "dts/sheng.dts"
+include_dirs = ["dts", "hardware/qcom/sm8550/dts"]
+adt_pipeline = "external/unixnu/scripts"
+adt_config = "adt/macos27.toml"
+required_inputs = ["dts/sheng.dts", "hardware/qcom/sm8550/dts/sm8550.dtsi"]
+normalizations = ["/device-tree/chosen/random-seed"]
+
+[components.embedded_components]
+ShengHidInput = "build-gop-legacy-display-27.py"
+SoftwareAES = "build-gop-legacy-display-27.py"
+
+[vars]
+LEGACY_BOARD_REPO_COMMIT = "d08f67e108e3a123ad42b42c308fbc417da20951"
+LEGACY_SM8550_PIN = "e595ea04228e89752c1081a75bdcdbc513c473d9"
+LEGACY_BOARD_TOML_SHA256 = "e52c59548d0b791006b98d06860754c78d563582675cb22e31348a816250940b"
+LEGACY_DEFCONFIG_SHA256 = "afc133b5a0955e5320b5600bef097fd164c5545a15f1a7e4d7cb35c31b977a47"
+LEGACY_PAYLOAD_VOLUME = "SHENGESP"
