@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: BSD-2-Clause-Patent -->
+<!-- Copyright (C) 2026 The YouNiXNU Project -->
+<manifest>
+  <!-- Optional reference device + SoC manifest for Xiaomi Pad 6S Pro (sheng).
+       Copy to .repo/local_manifests/sheng.xml before running `repo sync`.
+       Uses remotes declared in default.xml. -->
+  <project
+      name="device_xiaomi_sheng"
+      path="device/xiaomi/sheng"
+      remote="younixnu"
+      revision="main" />
+
+  <project
+      name="UniXNU-sm8550-common"
+      path="hardware/qcom/sm8550"
+      remote="unixnu"
+      revision="e595ea04228e89752c1081a75bdcdbc513c473d9"
+      upstream="main" />
+</manifest>

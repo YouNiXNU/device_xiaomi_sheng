@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: BSD-2-Clause-Patent -->
+<!-- Copyright (C) 2026 The YouNiXNU Project -->
+<manifest>
+  <!-- Standalone local manifest for Xiaomi Pad 6S Pro (sheng) macos27
+       kernel + prelink builds (replaces sheng.xml).
+       Additive only: NEVER overrides or removes projects declared in default.xml.
+       All submodules and refer/ feeds are mounted at clean non-nested paths under external/
+       so external/unixnu and external/unixnu-sheng remain spotless (`git status` clean). -->
+
+  <remote name="unixnu" fetch="https://github.com/UniXNU" />
+  <remote name="apple-oss" fetch="https://github.com/apple-oss-distributions" />
+  <remote name="onlya" fetch="https://github.com/ONLYA" />
+
+  <!-- Device tree (resolved from manifest sibling remote="younixnu") -->
+  <project
+      name="device_xiaomi_sheng"
+      path="device/xiaomi/sheng"
+      remote="younixnu"
+      revision="main" />
+
+  <!-- SoC platform repository (pinned to verified sheng commit) -->
+  <project
+      name="UniXNU-sm8550-common"
+      path="hardware/qcom/sm8550"
+      remote="unixnu"
+      revision="e595ea04228e89752c1081a75bdcdbc513c473d9"
+      upstream="main" />
+
+  <!-- Legacy sheng companion repo (supplies package/, scripts/, policies/, firmware/novatek/) -->
+  <project
+      name="UniXNU-sheng"
+      path="external/unixnu-sheng"
+      remote="unixnu"
+      revision="d08f67e108e3a123ad42b42c308fbc417da20951"
+      upstream="main" />
+
+  <!-- Required UniXNU (ae0b6c4f) driver submodules (10) -->
+  <project
+      name="Adreno740"
+      path="external/drivers/Adreno740"
+      remote="unixnu"
+      revision="9bf9160945029173f2c64a688f8caed8d74927c5" />
+  <project
+      name="AdrenoMetal"
+      path="external/drivers/AdrenoMetal"
+      remote="unixnu"
+      revision="a28c12ee2abee7ad6297c43f54a2629a6c3c33d1" />
+  <project
+      name="AppleKeyStoreState"
+      path="external/drivers/AppleKeyStoreState"
+      remote="unixnu"
+      revision="25b0619fcd700be9e3d0289c7a6b7404a6f69df5" />
+  <project
+      name="ArmCpu"
+      path="external/drivers/ArmCpu"
+      remote="unixnu"
+      revision="3c8744fc103254033712706f8c45d31d4e386a72" />
+  <project
+      name="ArmDTPlatform"
+      path="external/drivers/ArmDTPlatform"
+      remote="unixnu"
+      revision="8491e9868afb0571385a875a9c1a4cb3f0dadd18" />
+  <project
+      name="GopFramebuffer"
+      path="external/drivers/GopFramebuffer"
+      remote="unixnu"
+      revision="9c23b508716d5aef18e2cbc319fcb7c8c1e00444" />
+  <project
+      name="QcomGeniSpi"
+      path="external/drivers/QcomGeniSpi"
+      remote="unixnu"
+      revision="d73c35bae52f2404477c352239920ca5df8fba01" />
+  <project
+      name="RamBlock"
+      path="external/drivers/RamBlock"
+      remote="unixnu"
+      revision="847e7207056bd9d2b93543b43cc272fdf6ebf57d" />
+  <project
+      name="SoftwareAES"
+      path="external/drivers/SoftwareAES"
+      remote="unixnu"
+      revision="f0a748968973a1eb865d431e358cf1be902dbb11" />
+  <project
+      name="VirtioMmioBlock"
+      path="external/drivers/VirtioMmioBlock"
+      remote="unixnu"
+      revision="4e1013eb8c45077b57f8d38d61b389fe899ea1c3" />
+
+  <!-- Required UniXNU (ae0b6c4f) kit submodules (5) -->
+  <project
+      name="AdrenoFirmware"
+      path="external/kits/AdrenoFirmware"
+      remote="unixnu"
+      revision="20ad3d7aca14bd46aecab6335c780f5413fa054b" />
+  <project
+      name="AdrenoPM4"
+      path="external/kits/AdrenoPM4"
+      remote="unixnu"
+      revision="282606b528b2595bc4274ea7490b62b323f35a5f" />
+  <project
+      name="ArmSmmu4K"
+      path="external/kits/ArmSmmu4K"
+      remote="unixnu"
+      revision="caa70b01196ddc4c19f464076478aece48e1e389" />
+  <project
+      name="VerifiedRoot"
+      path="external/kits/VerifiedRoot"
+      remote="unixnu"
+      revision="974f043d0c71ba2e60331483a41c6c6d35274ee3" />
+  <project
+      name="XnuPrelink"
+      path="external/kits/XnuPrelink"
+      remote="unixnu"
+      revision="0ac4483f0ae82dda136c6fb831e43ddeb7924c30" />
+
+  <!-- Required UniXNU-sheng (d08f67e1) driver submodules (8) -->
+  <project
+      name="Ath12kWifi"
+      path="external/drivers/Ath12kWifi"
+      remote="unixnu"
+      revision="247804bdb864f8ac7c7f3f105ed00954ebaae171" />
+  <project
+      name="QcaBluetooth"
+      path="external/drivers/QcaBluetooth"
+      remote="unixnu"
+      revision="2e10ce0cb3282d24ba511dc3ac11b9d108ec2073" />
+  <project
+      name="QcomDwc3"
+      path="external/drivers/QcomDwc3"
+      remote="unixnu"
+      revision="61dec8a73bf578217fca406339cb4948a5466fa8" />
+  <project
+      name="QcomIris"
+      path="external/drivers/QcomIris"
+      remote="unixnu"
+      revision="3944d594347d39c4723e6fb41ac37018483e13e5" />
+  <project
+      name="QcomCamera"
+      path="external/drivers/QcomCamera"
+      remote="unixnu"
+      revision="8d4d13150ff062154538525111593afec412b330" />
+  <project
+      name="ShengHidInput"
+      path="external/drivers/ShengHidInput"
+      remote="unixnu"
+      revision="57ad33add7ec79c129c0c657307e009c2f09ff3a" />
+  <project
+      name="ShengNovatekTouch"
+      path="external/drivers/ShengNovatekTouch"
+      remote="unixnu"
+      revision="3a7a0be1334fbebaea5081400e2d5481de4a26b4" />
+  <project
+      name="ShengUfs"
+      path="external/drivers/ShengUfs"
+      remote="unixnu"
+      revision="d9cdb02ce0f9a601224612cbbc791dc71c101801" />
+
+  <!-- Required Apple OSS & crypto refer/ feeds (8) -->
+  <project
+      name="xnu"
+      path="external/refer/xnu"
+      remote="apple-oss"
+      revision="ac9718fb1af618d5ce8678d0dc6e8a58f252216f"
+      upstream="refs/tags/xnu-12377.121.6"
+      clone-depth="1" />
+  <project
+      name="AvailabilityVersions"
+      path="external/refer/AvailabilityVersions"
+      remote="apple-oss"
+      revision="149b1777f3e8c2133042d8e188f72e3adf6a7110"
+      upstream="refs/tags/AvailabilityVersions-157.2"
+      clone-depth="1" />
+  <project
+      name="libplatform"
+      path="external/refer/libplatform"
+      remote="apple-oss"
+      revision="b7ed7cf5cf7dd12b98672435db2225a860f199d8"
+      upstream="refs/tags/libplatform-375.120.2"
+      clone-depth="1" />
+  <project
+      name="libdispatch"
+      path="external/refer/libdispatch"
+      remote="apple-oss"
+      revision="701f4d1a24ae9c6863901bbbb22624b7d1b87321"
+      upstream="refs/tags/libdispatch-1542.100.32"
+      clone-depth="1" />
+  <project
+      name="libpthread"
+      path="external/refer/libpthread"
+      remote="apple-oss"
+      revision="1f4f5265b319111142f1bf3a27d4484ef5a98314"
+      upstream="refs/tags/libpthread-539.100.4"
+      clone-depth="1" />
+  <project
+      name="IOStorageFamily"
+      path="external/refer/IOStorageFamily"
+      remote="apple-oss"
+      revision="7edb88fbae296fb7c8ce2f64e115e116e566d51c"
+      upstream="refs/tags/IOStorageFamily-337.100.1"
+      clone-depth="1" />
+  <project
+      name="IOHIDFamily"
+      path="external/refer/IOHIDFamily"
+      remote="apple-oss"
+      revision="e31e90a24c27ad6cbe981650d12a1a4124065b03"
+      upstream="refs/tags/IOHIDFamily-2238.120.5"
+      clone-depth="1" />
+  <project
+      name="corecrypto-2023"
+      path="external/refer/corecrypto-2023"
+      remote="onlya"
+      revision="11fba65b12d8830630e248dfa8344caf8b065f26"
+      upstream="main"
+      clone-depth="1" />
+</manifest>
