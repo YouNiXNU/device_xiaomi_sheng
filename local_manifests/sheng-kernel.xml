@@ -44,7 +44,7 @@
       revision="d08f67e108e3a123ad42b42c308fbc417da20951"
       upstream="main" />
 
-  <!-- Required UniXNU (061e9f2b) driver submodules (12) -->
+  <!-- Required UniXNU (042e9741) driver submodules (12) -->
   <project
       name="Adreno740"
       path="external/drivers/Adreno740"
@@ -84,7 +84,7 @@
       name="NativeMetal"
       path="external/drivers/NativeMetal"
       remote="unixnu"
-      revision="2ff51c48d99817a3ae586108388e8a3af4cd219b" />
+      revision="f9a06cd3717fbd02f7771cde95ddc029b1f439ac" />
   <project
       name="QcomGeniSpi"
       path="external/drivers/QcomGeniSpi"
@@ -106,7 +106,7 @@
       remote="unixnu"
       revision="4e1013eb8c45077b57f8d38d61b389fe899ea1c3" />
 
-  <!-- Required UniXNU (061e9f2b) kit submodules (5) -->
+  <!-- Required UniXNU (042e9741) kit submodules (5) -->
   <project
       name="AdrenoFirmware"
       path="external/kits/AdrenoFirmware"
@@ -183,7 +183,7 @@
       name="ShengUfs"
       path="external/drivers/ShengUfs"
       remote="unixnu"
-      revision="d9cdb02ce0f9a601224612cbbc791dc71c101801" />
+      revision="cff9525cb7e81c43ba59a12f349d50685634f02f" />
 
   <!-- EDK II (Mu_Basecore) and required submodules (flat non-nested paths) -->
   <project
