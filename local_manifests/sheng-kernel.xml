@@ -19,6 +19,7 @@
   <remote name="dmtf" fetch="https://github.com/DMTF" />
   <remote name="project-silicium" fetch="https://github.com/Project-Silicium" />
   <remote name="openssl" fetch="https://github.com/openssl" />
+  <remote name="ljhhkx529" fetch="https://github.com/ljhhkx529" />
 
   <!-- Device tree (resolved from manifest sibling remote="younixnu") -->
   <project
@@ -304,4 +305,12 @@
       revision="11fba65b12d8830630e248dfa8344caf8b065f26"
       upstream="main"
       clone-depth="1" />
+
+  <!-- Optional opt-in USB CDC debug source (skipped by default sync; enable via -g default,usb-debug) -->
+  <project
+      name="QcomXnuUsbDebug"
+      path="external/drivers/QcomXnuUsbDebug"
+      remote="ljhhkx529"
+      revision="de6d7548cf85f7c4f10eee3d6936790eb30bf97d"
+      groups="notdefault,usb-debug" />
 </manifest>

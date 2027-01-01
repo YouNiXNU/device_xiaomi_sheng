@@ -35,6 +35,10 @@ on:
         description: "Also build compressed userdata-root.img.zst"
         type: boolean
         default: false
+      usb_debug:
+        description: "Enable opt-in USB CDC serial debug console (mutually exclusive with usb=1)"
+        type: boolean
+        default: false
       partition_gib:
         description: "Target unixnu partition size in GiB when building userdata"
         type: string
@@ -48,7 +52,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: build-${{ github.ref }}-${{ inputs.ram }}-${{ inputs.build_userdata }}
+  group: build-${{ github.ref }}-${{ inputs.ram }}-${{ inputs.build_userdata }}-${{ inputs.usb_debug }}
   cancel-in-progress: true
 
 jobs:
@@ -148,11 +152,16 @@ jobs:
       - name: Sync workspace
         env:
           MANIFEST_REF: ${{ steps.validate.outputs.manifest_ref }}
+          USB_DEBUG: ${{ inputs.usb_debug }}
         run: |
           mkdir -p ws/.repo/local_manifests
           cp device-checkout/local_manifests/sheng-kernel.xml ws/.repo/local_manifests/sheng-kernel.xml
           cd ws
-          repo init -u https://github.com/YouNiXNU/manifest -b "$MANIFEST_REF" -m default.xml --no-repo-verify
+          REPO_GROUPS="default"
+          if [ "$USB_DEBUG" = "true" ]; then
+            REPO_GROUPS="default,usb-debug"
+          fi
+          repo init -u https://github.com/YouNiXNU/manifest -b "$MANIFEST_REF" -m default.xml -g "$REPO_GROUPS" --no-repo-verify
           repo sync -c -j8 --no-tags
           # Overlay the exact checked-out device_xiaomi_sheng commit for this workflow run.
           git -C device/xiaomi/sheng fetch "$GITHUB_WORKSPACE/device-checkout" HEAD
@@ -166,6 +175,7 @@ jobs:
           INIT_DATA: ${{ inputs.init_data }}
           SKIP_SETUP: ${{ inputs.skip_setup }}
           AUTO_LOGIN: ${{ inputs.auto_login }}
+          USB_DEBUG: ${{ inputs.usb_debug }}
           INPUT_CHIP_ID: ${{ inputs.unique_chip_id }}
           SECRET_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
           SECRET_ACCT_NAME: ${{ secrets.UNIXNU_ACCOUNT_NAME }}
@@ -174,7 +184,12 @@ jobs:
           set +x
           source build/envsetup.sh
           lunch uni_sheng-macos27-reference
-          m -j8 kernel
+
+          KERNEL_ARGS=()
+          if [ "$USB_DEBUG" = "true" ]; then
+            KERNEL_ARGS+=(--usb-debug)
+          fi
+          m -j8 kernel "${KERNEL_ARGS[@]}"
 
           CHIP_ID="${INPUT_CHIP_ID:-${SECRET_CHIP_ID:-}}"
           PKG_ARGS=(
@@ -182,6 +197,9 @@ jobs:
             --data-gib "$DATA_GIB"
             --unique-chip-id "$CHIP_ID"
           )
+          if [ "$USB_DEBUG" = "true" ]; then
+            PKG_ARGS+=(--usb-debug)
+          fi
           if [ "$SKIP_SETUP" = "true" ]; then
             PKG_ARGS+=(--skip-setup)
           else

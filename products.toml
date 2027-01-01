@@ -400,6 +400,28 @@ name = "App.vroot"
 ipsw_member = "Cryptex1,AppOS"
 manifest_header_rel = "scripts/policies/macos-27.3-26C5035r/App/manifest.header.bin"
 
+[product.releases.macos27.usb_debug]
+default_enabled = false
+src_rel = "external/drivers/QcomXnuUsbDebug"
+include_rel = "include"
+patches = [
+    "patches/usb-debug/0001-xnu-12377-usb-debug-console.patch",
+    "patches/usb-debug/0002-xnu-12377-usb-debug-worker.patch",
+]
+extra_cflags = ["-DXNU_QCOM_USB_DEBUG=1"]
+archive_script = "patches/usb-debug/build-usb-debug.py"
+glue_source = "patches/usb-debug/UsbDebugGlue.c"
+compile_record_rel = "build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/pexpert/DEVELOPMENT/pe_kprintf.o.json"
+archive_output = "build/qcom-usb-debug/libQcomXnuUsbDebug.a"
+boot_arg_remove = ["usb=1"]
+boot_arg_add = ["qcom-usb-debug=1"]
+max_cmdline_bytes = 1000
+
+[product.releases.macos27.usb_debug.tree_patches]
+"kits/sheng" = [
+    "patches/usb-debug/0001-usbprobe-guard-usb-debug.patch",
+]
+
 [product.releases.macos27.vars]
 LEGACY_OS_PROFILE = "macos-27.3-26C5035r"
 LEGACY_ACTIVE_PATCH_COUNT = 206

@@ -5,6 +5,8 @@
   <!-- Optional reference device + SoC manifest for Xiaomi Pad 6S Pro (sheng).
        Copy to .repo/local_manifests/sheng.xml before running `repo sync`.
        Uses remotes declared in default.xml. -->
+  <remote name="ljhhkx529" fetch="https://github.com/ljhhkx529" />
+
   <project
       name="device_xiaomi_sheng"
       path="device/xiaomi/sheng"
@@ -17,4 +19,12 @@
       remote="unixnu"
       revision="e595ea04228e89752c1081a75bdcdbc513c473d9"
       upstream="main" />
+
+  <!-- Optional opt-in USB CDC debug source (skipped by default sync; enable via -g default,usb-debug) -->
+  <project
+      name="QcomXnuUsbDebug"
+      path="external/drivers/QcomXnuUsbDebug"
+      remote="ljhhkx529"
+      revision="de6d7548cf85f7c4f10eee3d6936790eb30bf97d"
+      groups="notdefault,usb-debug" />
 </manifest>
