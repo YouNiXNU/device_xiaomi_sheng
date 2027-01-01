@@ -372,6 +372,32 @@ confirm = "Erase macOS Data and initialize it from this installation seed?"
 confirm_titles = ["Initialize Data and boot"]
 confirm_args = ["data-reset=1 aks-data-identity=2"]
 
+[product.releases.macos27.userdata]
+tool_entry = "build/bin/uni-legacy-userdata"
+legacy_root = "external/unixnu"
+device_dir_rel = "external/unixnu-sheng"
+os_arg = "macos-27"
+os_profile_rel = "external/unixnu/profiles/os/macos-27.3-26C5035r/profile.toml"
+default_partition_gib = 112
+reserve_mib = 1024
+guard_blocks = 1024
+compress = false
+
+[[product.releases.macos27.userdata.objects]]
+name = "OS.vroot"
+ipsw_member = "OS"
+manifest_header_rel = "scripts/policies/macos-27.3-26C5035r/OS/manifest.header.bin"
+
+[[product.releases.macos27.userdata.objects]]
+name = "SystemOS.vroot"
+ipsw_member = "Cryptex1,SystemOS"
+manifest_header_rel = "scripts/policies/macos-27.3-26C5035r/SystemOS/manifest.header.bin"
+
+[[product.releases.macos27.userdata.objects]]
+name = "App.vroot"
+ipsw_member = "Cryptex1,AppOS"
+manifest_header_rel = "scripts/policies/macos-27.3-26C5035r/App/manifest.header.bin"
+
 [product.releases.macos27.vars]
 LEGACY_OS_PROFILE = "macos-27.3-26C5035r"
 LEGACY_ACTIVE_PATCH_COUNT = 206

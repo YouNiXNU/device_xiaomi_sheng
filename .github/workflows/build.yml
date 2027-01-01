@@ -1,0 +1,235 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+# Copyright (C) 2026 The YouNiXNU Project
+
+name: build
+
+on:
+  workflow_dispatch:
+    inputs:
+      ram:
+        description: "UEFI RAM memory-map target"
+        type: choice
+        options: ["8gb", "12gb", "16gb", "all"]
+        default: "8gb"
+      data_size_gib:
+        description: "Data volume size in GiB (positive integer)"
+        type: string
+        default: "90"
+      unique_chip_id:
+        description: "8-hex-digit device unique chip ID (falls back to secret UNIXNU_UNIQUE_CHIP_ID)"
+        type: string
+        default: ""
+      init_data:
+        description: "Initialize a new Data seed (requires UNIXNU_ACCOUNT_NAME and UNIXNU_ACCOUNT_PASSWORD secrets)"
+        type: boolean
+        default: true
+      skip_setup:
+        description: "Skip Setup Assistant in generated Data seed"
+        type: boolean
+        default: true
+      auto_login:
+        description: "Enable automatic login in generated Data seed"
+        type: boolean
+        default: true
+      build_userdata:
+        description: "Also build compressed userdata-root.img.zst"
+        type: boolean
+        default: false
+      partition_gib:
+        description: "Target unixnu partition size in GiB when building userdata"
+        type: string
+        default: "112"
+      manifest_ref:
+        description: "YouNiXNU/manifest branch or pinned 40-char commit SHA"
+        type: string
+        default: "main"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}-${{ inputs.ram }}-${{ inputs.build_userdata }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 360
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      - name: Checkout device tree
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: device-checkout
+
+      - name: Validate inputs
+        id: validate
+        env:
+          INPUT_CHIP_ID: ${{ inputs.unique_chip_id }}
+          SECRET_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
+          INPUT_DATA_GIB: ${{ inputs.data_size_gib }}
+          INPUT_PARTITION_GIB: ${{ inputs.partition_gib }}
+          INPUT_MANIFEST_REF: ${{ inputs.manifest_ref }}
+          INPUT_INIT_DATA: ${{ inputs.init_data }}
+          SECRET_ACCT_NAME: ${{ secrets.UNIXNU_ACCOUNT_NAME }}
+          SECRET_ACCT_PW: ${{ secrets.UNIXNU_ACCOUNT_PASSWORD }}
+        run: |
+          set +x
+          CHIP_ID="${INPUT_CHIP_ID:-${SECRET_CHIP_ID:-}}"
+          if [ -z "$CHIP_ID" ] || ! [[ "$CHIP_ID" =~ ^[0-9a-fA-F]{8}$ ]]; then
+            echo "unique_chip_id input or UNIXNU_UNIQUE_CHIP_ID secret must be set to 8 hex digits" >&2
+            exit 1
+          fi
+          echo "::add-mask::$CHIP_ID"
+          if ! [[ "$INPUT_DATA_GIB" =~ ^[1-9][0-9]*$ ]]; then
+            echo "data_size_gib must be a positive integer, got '$INPUT_DATA_GIB'" >&2
+            exit 1
+          fi
+          if ! [[ "$INPUT_PARTITION_GIB" =~ ^[1-9][0-9]*$ ]]; then
+            echo "partition_gib must be a positive integer, got '$INPUT_PARTITION_GIB'" >&2
+            exit 1
+          fi
+          if ! [[ "$INPUT_MANIFEST_REF" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]] || [[ "$INPUT_MANIFEST_REF" == *".."* ]]; then
+            echo "manifest_ref contains invalid characters" >&2
+            exit 1
+          fi
+          if [ "$INPUT_INIT_DATA" = "true" ]; then
+            if [ -z "$SECRET_ACCT_NAME" ] || [ -z "$SECRET_ACCT_PW" ]; then
+              echo "init_data=true requires UNIXNU_ACCOUNT_NAME and UNIXNU_ACCOUNT_PASSWORD secrets" >&2
+              exit 1
+            fi
+          fi
+          echo "manifest_ref=$INPUT_MANIFEST_REF" >> "$GITHUB_OUTPUT"
+
+      - name: Select Xcode
+        run: |
+          XCODE_DEV=""
+          if [ -d "/Applications/Xcode_26.6.app/Contents/Developer" ]; then
+            XCODE_DEV="/Applications/Xcode_26.6.app/Contents/Developer"
+          else
+            LATEST_26=$(ls -d /Applications/Xcode_26.*.app 2>/dev/null | sort -V | tail -n 1 || true)
+            if [ -n "$LATEST_26" ] && [ -d "$LATEST_26/Contents/Developer" ]; then
+              XCODE_DEV="$LATEST_26/Contents/Developer"
+            elif [ -d "/Applications/Xcode.app/Contents/Developer" ]; then
+              XCODE_DEV="/Applications/Xcode.app/Contents/Developer"
+            fi
+          fi
+          [ -n "$XCODE_DEV" ] || { echo "No usable Xcode installation found under /Applications" >&2; exit 1; }
+          echo "DEVELOPER_DIR=$XCODE_DEV" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$XCODE_DEV" xcodebuild -version
+          DEVELOPER_DIR="$XCODE_DEV" xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Install host tools
+        run: |
+          brew install repo dtc llvm lld cmake mtools ninja bison pkgconf rustup blacktop/tap/ipsw unifdef zstd openssl@3 glslang
+          BISON_PREFIX=$(brew --prefix bison)
+          # Keep Homebrew llvm off PATH so Xcode clang stays first for XNU and macOS builds.
+          {
+            echo "$HOME/.cargo/bin"
+            echo "$BISON_PREFIX/bin"
+          } >> "$GITHUB_PATH"
+
+          VENV_DIR="$(pwd)/pyvenv"
+          python3 -m venv "$VENV_DIR"
+          PIP_NO_CACHE_DIR=1 "$VENV_DIR/bin/pip" install --quiet meson Mako MarkupSafe packaging PyYAML ply
+          echo "$VENV_DIR/bin" >> "$GITHUB_PATH"
+
+          rustup toolchain install stable --profile minimal --component rust-src
+          rustup default stable
+
+          ok=1
+          for t in repo clang xcodebuild make git ninja cmake dtc fdtget fdtput aea compression_tool \
+                   mformat mcopy ipsw unifdef zstd meson; do
+            command -v "$t" >/dev/null || { echo "missing tool: $t"; ok=0; }
+          done
+          [ "$ok" = 1 ]
+
+      - name: Sync workspace
+        env:
+          MANIFEST_REF: ${{ steps.validate.outputs.manifest_ref }}
+        run: |
+          mkdir -p ws/.repo/local_manifests
+          cp device-checkout/local_manifests/sheng-kernel.xml ws/.repo/local_manifests/sheng-kernel.xml
+          cd ws
+          repo init -u https://github.com/YouNiXNU/manifest -b "$MANIFEST_REF" -m default.xml --no-repo-verify
+          repo sync -c -j8 --no-tags
+          # Overlay the exact checked-out device_xiaomi_sheng commit for this workflow run.
+          git -C device/xiaomi/sheng fetch "$GITHUB_WORKSPACE/device-checkout" HEAD
+          git -C device/xiaomi/sheng checkout --detach FETCH_HEAD
+
+      - name: Build kernel and boot package
+        working-directory: ws
+        env:
+          RAM_TARGET: ${{ inputs.ram }}
+          DATA_GIB: ${{ inputs.data_size_gib }}
+          INIT_DATA: ${{ inputs.init_data }}
+          SKIP_SETUP: ${{ inputs.skip_setup }}
+          AUTO_LOGIN: ${{ inputs.auto_login }}
+          INPUT_CHIP_ID: ${{ inputs.unique_chip_id }}
+          SECRET_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
+          SECRET_ACCT_NAME: ${{ secrets.UNIXNU_ACCOUNT_NAME }}
+          SECRET_ACCT_PW: ${{ secrets.UNIXNU_ACCOUNT_PASSWORD }}
+        run: |
+          set +x
+          source build/envsetup.sh
+          lunch uni_sheng-macos27-reference
+          m -j8 kernel
+
+          CHIP_ID="${INPUT_CHIP_ID:-${SECRET_CHIP_ID:-}}"
+          PKG_ARGS=(
+            --ram "$RAM_TARGET"
+            --data-gib "$DATA_GIB"
+            --unique-chip-id "$CHIP_ID"
+          )
+          if [ "$SKIP_SETUP" = "true" ]; then
+            PKG_ARGS+=(--skip-setup)
+          else
+            PKG_ARGS+=(--no-skip-setup)
+          fi
+          if [ "$AUTO_LOGIN" = "true" ]; then
+            PKG_ARGS+=(--auto-login)
+          else
+            PKG_ARGS+=(--no-auto-login)
+          fi
+          if [ "$INIT_DATA" = "true" ]; then
+            PKG_ARGS+=(--init-data --user-stdin)
+            python3 -B -c 'import json, os, sys; json.dump({"name": os.environ["SECRET_ACCT_NAME"], "password": os.environ["SECRET_ACCT_PW"]}, sys.stdout)' \
+              | m -j8 package "${PKG_ARGS[@]}"
+          else
+            m -j8 package "${PKG_ARGS[@]}"
+          fi
+
+      - name: Build userdata root image
+        if: inputs.build_userdata
+        working-directory: ws
+        env:
+          PARTITION_GIB: ${{ inputs.partition_gib }}
+        run: |
+          source build/envsetup.sh
+          lunch uni_sheng-macos27-reference
+          m -j8 userdata --partition-gib "$PARTITION_GIB" --compress --delete-aea-after
+
+      - name: Upload package artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: sheng-macos27-package-${{ inputs.ram }}
+          retention-days: 1
+          if-no-files-found: error
+          path: |
+            ws/out/uni_sheng-macos27/global__reference/package/boot*.img
+            ws/out/uni_sheng-macos27/global__reference/package/payload.img
+            ws/out/uni_sheng-macos27/global__reference/package/kernel.macho
+            ws/out/uni_sheng-macos27/global__reference/package/package.manifest.json
+
+      - name: Upload userdata artifacts
+        if: inputs.build_userdata
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: sheng-macos27-userdata-${{ inputs.partition_gib }}gib
+          retention-days: 1
+          if-no-files-found: error
+          path: |
+            ws/out/uni_sheng-macos27/global__reference/userdata/userdata-root.img.zst
+            ws/out/uni_sheng-macos27/global__reference/userdata/userdata-root.json
+            ws/out/uni_sheng-macos27/global__reference/userdata/SHA256SUMS

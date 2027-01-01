@@ -79,6 +79,14 @@ m -j8 package
 
 产物：`out/uni_sheng-macos27/global__reference/package/`（`boot-8gb.img`、`payload.img`、`data.dbr`、`kernel.macho`、`package.manifest.json`）。
 
+### 5. 构建 userdata 根镜像（macOS）
+
+```sh
+m -j8 userdata --partition-gib 112 --compress
+```
+
+产物：`out/uni_sheng-macos27/global__reference/userdata/`（`userdata-root.img`、`userdata-root.img.zst`、`userdata-root.json`、`SHA256SUMS`）。
+
 ## 许可证
 
 BSD-2-Clause-Patent，详见 [LICENSE](LICENSE)。引入的文件及 `patches/xnu-12377/` 下的补丁保留原始许可证。

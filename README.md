@@ -79,6 +79,14 @@ Defaults: `--ram 8gb`, `--data-gib 90`, `--gpu-backend native`, `--skip-setup`, 
 
 Output: `out/uni_sheng-macos27/global__reference/package/` (`boot-8gb.img`, `payload.img`, `data.dbr`, `kernel.macho`, `package.manifest.json`).
 
+### 5. Build userdata root image (macOS)
+
+```sh
+m -j8 userdata --partition-gib 112 --compress
+```
+
+Output: `out/uni_sheng-macos27/global__reference/userdata/` (`userdata-root.img`, `userdata-root.img.zst`, `userdata-root.json`, `SHA256SUMS`).
+
 ## License
 
 BSD-2-Clause-Patent. See [LICENSE](LICENSE). Imported files and patches under `patches/xnu-12377/` keep their original licenses.
